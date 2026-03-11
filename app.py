@@ -83,6 +83,11 @@ class Student(db.Model):
     face_encoding = db.Column(db.Text) # Stored as JSON string
     profile_image = db.Column(db.String(255))
 
+class Fingerprint(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
+    fingerprint_template = db.Column(db.Text)
+
 class Subject(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject_code = db.Column(db.String(20), unique=True, nullable=False)
@@ -149,6 +154,37 @@ def send_whatsapp(to_number, message, media_url=None):
         print(f"Failed to send WhatsApp message: {e}")
 
 # --- Routes ---
+@app.route('/verify_fingerprint', methods=['POST'])
+@login_required
+def verify_fingerprint():
+
+    data = request.get_json()
+    template = data.get("template")
+
+    student = Student.query.filter_by(student_id=current_user.username).first()
+
+    if not student:
+        return jsonify({"status": "Student not found"})
+
+    stored = Fingerprint.query.filter_by(student_id=student.id).first()
+
+    if stored and stored.fingerprint_template == template:
+
+        new_attendance = Attendance(
+            student_id=student.id,
+            subject_id=1,
+            date=get_ist_time().date(),
+            time=get_ist_time().time(),
+            status="Present"
+        )
+
+        db.session.add(new_attendance)
+        db.session.commit()
+
+        return jsonify({"status": "Attendance Marked"})
+
+    return jsonify({"status": "Fingerprint mismatch"})
+
 @app.route('/')
 def index():
     return render_template('index.html')

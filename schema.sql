@@ -34,6 +34,13 @@ CREATE TABLE students (
     profile_image VARCHAR(255)
 );
 
+--Finger-print
+CREATE TABLE fingerprint (
+id INT AUTO_INCREMENT PRIMARY KEY,
+student_id INT,
+fingerprint_template TEXT
+);
+
 -- Attendance table
 CREATE TABLE attendance (
     id INT AUTO_INCREMENT PRIMARY KEY,

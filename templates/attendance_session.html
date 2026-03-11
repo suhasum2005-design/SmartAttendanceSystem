@@ -16,6 +16,15 @@
             <img id="video-feed" src="{{ url_for('video_feed', subject_id=subject.id) }}"
                 style="width: 100%; height: auto; display: block;" alt="Camera Feed">
         </div>
+        <div style="margin-top: 2rem;">
+
+            <!-- ✅ FINGERPRINT BUTTON -->
+            <button class="btn btn-success" style="width:100%; margin-bottom:10px;"
+             onclick="scanFingerprint()">Scan Fingerprint</button>
+
+            <button class="btn btn-primary" style="width: 100%;"
+             onclick="window.location.href='{{ url_for('dashboard') }}'">End Session</button>
+        </div>
 
         <div class="card">
             <h3>Attendance Checklist</h3>
@@ -44,6 +53,25 @@
 
 {% block scripts %}
 <script>
+    async function scanFingerprint(){
+
+    let template = Math.random().toString(36).substring(2)
+
+    const res = await fetch("/verify_fingerprint",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            template:template
+        })
+    })
+
+    const data = await res.json()
+
+    alert(data.status)
+
+}
     const markedNames = new Set();
     const subjectId = "{{ subject.id }}";
     const userRole = "{{ current_user.role }}";
